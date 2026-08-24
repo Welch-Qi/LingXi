@@ -434,6 +434,66 @@ version       INT          -- 乐观锁，默认 0
 
 ---
 
+## M11. 服务域后端（lingxi-biz: service）
+
+### M11.1 职责
+
+业务运营中心-服务域：客户服务工单管理（创建、分配、状态流转、解决关闭）。一期前端为占位入口（二期交付），后端 API 真实可用，供智能体 / 开放 API 调用。
+
+### M11.2 对外 API 契约
+
+| 资源 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 服务工单 | GET | `/api/v1/service/tickets` | 分页查询（keyword/status 过滤） |
+| 服务工单 | GET | `/api/v1/service/tickets/{id}` | 详情 |
+| 服务工单 | POST | `/api/v1/service/tickets` | 创建（title 必填） |
+| 服务工单 | PUT | `/api/v1/service/tickets/{id}` | 全量更新 |
+| 服务工单 | PATCH | `/api/v1/service/tickets/{id}` | 局部更新（含状态流转校验） |
+| 服务工单 | POST | `/api/v1/service/tickets/{id}/transition` | 状态机流转（OPEN→IN_PROGRESS→RESOLVED→CLOSED） |
+| 服务工单 | DELETE | `/api/v1/service/tickets/{id}` | 删除（逻辑删除） |
+
+### M11.3 数据模型
+
+- 表名前缀：`svc_`（schema `lingxi_biz`，如 `svc_ticket`）
+- 工单 biz_code 前缀：`SVT-`
+- 状态枚举：OPEN / IN_PROGRESS / RESOLVED / CLOSED，流转表显式声明（见 `SvcTicket.advanceTo`）
+- 权限码：`svc:ticket:view` / `svc:ticket:manage`
+
+### M11.4 依赖
+
+- 依赖 M0（平台底座：starter-security / starter-mybatis / id-svc）
+
+---
+
+## M12. 全球市场中心后端（lingxi-marketdata）
+
+### M12.1 职责
+
+全球市场中心：目标市场 / 国家市场档案主数据管理，作为全球市场洞察的"市场底座"，独立于业务运营市场域（lingxi_biz.mkt_* 搜索趋势 / 热词数据来源）。
+
+### M12.2 对外 API 契约
+
+| 资源 | 方法 | 路径 | 说明 |
+|------|------|------|------|
+| 目标市场 | GET | `/api/v1/marketdata/markets` | 分页查询（keyword/region 过滤） |
+| 目标市场 | GET | `/api/v1/marketdata/markets/{id}` | 详情 |
+| 目标市场 | POST | `/api/v1/marketdata/markets` | 创建（countryCode 必填） |
+| 目标市场 | PUT | `/api/v1/marketdata/markets/{id}` | 全量更新 |
+| 目标市场 | DELETE | `/api/v1/marketdata/markets/{id}` | 删除（逻辑删除） |
+
+### M12.3 数据模型
+
+- 表名前缀：`gm_`（独立 schema `lingxi_marketdata`，如 `gm_market`），避免与 M4 市场域 `lingxi_biz.mkt_*` 表冲突
+- 市场 biz_code 前缀：`GM-`
+- 多语言国名用 JSONB（`name_i18n`）
+- 权限码：`gm:market:view` / `gm:market:manage`
+
+### M12.4 依赖
+
+- 依赖 M0（平台底座）
+
+---
+
 ## 通用约定
 
 ### 分页参数
